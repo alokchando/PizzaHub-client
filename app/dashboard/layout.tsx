@@ -1,5 +1,6 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "./components/app-sidebar"
+import DashboardGuard from "./components/dashboard-guard"
 
 export default function Layout({
   children,
@@ -7,13 +8,15 @@ export default function Layout({
   children: React.ReactNode
 }) {
   return (
-    <SidebarProvider>
-      <AppSidebar />
+    <DashboardGuard>
+      <SidebarProvider>
+        <AppSidebar />
 
-      <main className="w-full flex-1">
-        <SidebarTrigger className="m-2" />
-        {children}
-      </main>
-    </SidebarProvider>
+        <main className="w-full flex-1">
+          <SidebarTrigger className="m-2" />
+          {children}
+        </main>
+      </SidebarProvider>
+    </DashboardGuard>
   )
 }

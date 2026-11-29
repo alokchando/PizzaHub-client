@@ -4,6 +4,7 @@ import "./globals.css"
 import { cn } from "@/lib/utils"
 import Navbar from "@/components/Navbar/navbar"
 import { Toaster } from "sonner"
+import Footer from "@/components/PizzaHubFooter"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -32,6 +33,7 @@ export default function RootLayout({
         <Navbar />
         {children}
           <Toaster />
+          <Footer/>
       </body>
     </html>
   )
