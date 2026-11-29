@@ -75,7 +75,7 @@ const menuItemsByRole = {
     },
     {
       name: "Subscription",
-      url: "/dashboard/vendor/subscription",
+      url: "/subscription",
       icon: CreditCard,
     },
     {
