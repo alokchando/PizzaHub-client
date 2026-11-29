@@ -8,7 +8,6 @@ import {
   Loader2,
   User,
   LayoutDashboard,
-  Settings,
   LogOut,
   Menu,
   X,
@@ -27,40 +26,53 @@ import {
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
+type UserRole = "customer" | "vendor" | "admin"
+
 export default function Navbar() {
   const { data: session, isPending } = useSession()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const user = session?.user
-  const role = user?.role
-  type UserRole = "customer" | "vendor" | "admin"
-  const dashboardLinks: Record<UserRole, { label: string; href: string }> = {
+  const role = user?.role as UserRole | undefined
+
+  const dashboardLinks: Record<
+    UserRole,
+    {
+      label: string
+      href: string
+      settingsHref?: string
+    }
+  > = {
     customer: {
       label: "Dashboard",
       href: "/dashboard/customer",
+      settingsHref: "/dashboard/customer/settings",
     },
     vendor: {
       label: "Vendor Dashboard",
       href: "/dashboard/vendor",
+      settingsHref: "/dashboard/vendor/settings",
     },
     admin: {
       label: "Admin Dashboard",
-      href: "dashboard/admin",
+      href: "/dashboard/admin",
     },
   }
 
   const dashboard =
     role && role in dashboardLinks
-      ? dashboardLinks[role as UserRole]
+      ? dashboardLinks[role]
       : undefined
 
   const handleLogout = async () => {
     await signOut()
+    setMobileOpen(false)
   }
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
           <Pizza className="h-7 w-7 text-orange-500" />
@@ -71,7 +83,10 @@ export default function Navbar() {
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-7 md:flex">
-          <Link href="/" className="text-sm font-medium hover:text-orange-500">
+          <Link
+            href="/"
+            className="text-sm font-medium hover:text-orange-500"
+          >
             Home
           </Link>
 
@@ -92,7 +107,7 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Authentication Section */}
+        {/* Desktop Authentication */}
         <div className="hidden items-center gap-3 md:flex">
           {isPending ? (
             <Loader2 className="h-5 w-5 animate-spin text-orange-500" />
@@ -106,7 +121,9 @@ export default function Navbar() {
                   </AvatarFallback>
                 </Avatar>
 
-                <span className="text-sm font-medium">{user.name}</span>
+                <span className="text-sm font-medium">
+                  {user.name}
+                </span>
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="end" className="w-56">
@@ -123,24 +140,29 @@ export default function Navbar() {
 
                 <DropdownMenuSeparator />
 
+                {/* Dashboard */}
                 {dashboard && (
                   <Link href={dashboard.href}>
                     <DropdownMenuItem>
                       <LayoutDashboard className="mr-2 h-4 w-4" />
-                      Dashboard
+                      {dashboard.label}
                     </DropdownMenuItem>
                   </Link>
                 )}
 
-                <Link href="/profile">
-                  <DropdownMenuItem>
-                    <User className="mr-2 h-4 w-4" />
-                    Profile Settings
-                  </DropdownMenuItem>
-                </Link>
+                {/* Profile Settings - Customer and Vendor only */}
+                {dashboard?.settingsHref && (
+                  <Link href={dashboard.settingsHref}>
+                    <DropdownMenuItem>
+                      <User className="mr-2 h-4 w-4" />
+                      Profile Settings
+                    </DropdownMenuItem>
+                  </Link>
+                )}
 
                 <DropdownMenuSeparator />
 
+                {/* Logout */}
                 <DropdownMenuItem
                   onClick={handleLogout}
                   className="cursor-pointer text-red-500"
@@ -186,6 +208,7 @@ export default function Navbar() {
       {/* Mobile Navigation */}
       {mobileOpen && (
         <div className="space-y-4 border-t bg-background px-5 py-5 md:hidden">
+
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
@@ -206,6 +229,7 @@ export default function Navbar() {
             <Loader2 className="h-5 w-5 animate-spin text-orange-500" />
           ) : user ? (
             <>
+              {/* Dashboard */}
               {dashboard && (
                 <Link
                   href={dashboard.href}
@@ -216,14 +240,18 @@ export default function Navbar() {
                 </Link>
               )}
 
-              <Link
-                href="/profile"
-                onClick={() => setMobileOpen(false)}
-                className="block text-sm font-medium"
-              >
-                Profile Settings
-              </Link>
+              {/* Profile Settings - Customer and Vendor only */}
+              {dashboard?.settingsHref && (
+                <Link
+                  href={dashboard.settingsHref}
+                  onClick={() => setMobileOpen(false)}
+                  className="block text-sm font-medium"
+                >
+                  Profile Settings
+                </Link>
+              )}
 
+              {/* User Information */}
               <div className="flex items-center gap-3 border-t pt-4">
                 <Avatar className="h-9 w-9">
                   <AvatarImage src={user.image || ""} />
@@ -232,14 +260,14 @@ export default function Navbar() {
                   </AvatarFallback>
                 </Avatar>
 
-                <span className="text-sm font-medium">{user.name}</span>
+                <span className="text-sm font-medium">
+                  {user.name}
+                </span>
               </div>
 
+              {/* Logout */}
               <button
-                onClick={async () => {
-                  await handleLogout()
-                  setMobileOpen(false)
-                }}
+                onClick={handleLogout}
                 className="flex items-center gap-2 text-sm font-medium text-red-500"
               >
                 <LogOut className="h-4 w-4" />
