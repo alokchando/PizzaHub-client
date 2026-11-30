@@ -1,4 +1,4 @@
-import { MenuItem } from "../../admin/manage-menu-items/page"
+import { MenuItem } from "@/lib/actions/types/menu"
 
 type Props = {
   items: MenuItem[]
