@@ -1,10 +1,12 @@
+
 "use client"
 
-import { useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 
 import { useSession } from "@/lib/auth-client"
+import { getMenuItems } from "@/lib/menu/menu-api"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,8 +21,13 @@ import {
 
 import { Card, CardContent } from "@/components/ui/card"
 
-import { Search, MapPin, Store, Utensils, Loader2 } from "lucide-react"
-import { getMenuItems } from "@/lib/menu/menu-api"
+import {
+  Search,
+  MapPin,
+  Store,
+  Utensils,
+  Loader2,
+} from "lucide-react"
 
 type MenuItem = {
   _id: string
@@ -34,7 +41,7 @@ type MenuItem = {
   vendorEmail?: string
 }
 
-export default function BrowseMenuPage() {
+function MenuContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -58,7 +65,11 @@ export default function BrowseMenuPage() {
         setLoading(true)
         setError("")
 
-        const data = await getMenuItems(search, category, location)
+        const data = await getMenuItems(
+          search,
+          category,
+          location
+        )
 
         if (!ignore) {
           setItems(data)
@@ -113,7 +124,9 @@ export default function BrowseMenuPage() {
     if (isPending) return
 
     if (!session) {
-      router.push(`/sign-up?redirect=${encodeURIComponent(`/menu/${id}`)}`)
+      router.push(
+        `/sign-up?redirect=${encodeURIComponent(`/menu/${id}`)}`
+      )
       return
     }
 
@@ -128,11 +141,14 @@ export default function BrowseMenuPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-4 py-12">
+
         {/* Page Heading */}
         <div className="mb-8">
           <div className="mb-3 flex items-center gap-2 text-primary">
             <Utensils size={22} />
-            <span className="text-sm font-medium">Explore Our Food</span>
+            <span className="text-sm font-medium">
+              Explore Our Food
+            </span>
           </div>
 
           <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
@@ -146,6 +162,7 @@ export default function BrowseMenuPage() {
 
         {/* Search and Filters */}
         <div className="mb-8 grid gap-4 md:grid-cols-3">
+
           {/* Search */}
           <div className="relative">
             <Search
@@ -156,7 +173,9 @@ export default function BrowseMenuPage() {
             <Input
               placeholder="Search food by name..."
               value={search}
-              onChange={(e) => updateFilters("search", e.target.value)}
+              onChange={(e) =>
+                updateFilters("search", e.target.value)
+              }
               className="pl-10"
             />
           </div>
@@ -164,14 +183,18 @@ export default function BrowseMenuPage() {
           {/* Category Filter */}
           <Select
             value={category}
-            onValueChange={(value) => updateFilters("category", value ?? "all")}
+            onValueChange={(value) =>
+              updateFilters("category", value ?? "all")
+            }
           >
             <SelectTrigger>
               <SelectValue placeholder="Select category" />
             </SelectTrigger>
 
             <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
+              <SelectItem value="all">
+                All Categories
+              </SelectItem>
 
               {categories.map((cat) => (
                 <SelectItem key={cat} value={cat}>
@@ -184,14 +207,18 @@ export default function BrowseMenuPage() {
           {/* Location Filter */}
           <Select
             value={location}
-            onValueChange={(value) => updateFilters("location", value ?? "all")}
+            onValueChange={(value) =>
+              updateFilters("location", value ?? "all")
+            }
           >
             <SelectTrigger>
               <SelectValue placeholder="Select location" />
             </SelectTrigger>
 
             <SelectContent>
-              <SelectItem value="all">All Locations</SelectItem>
+              <SelectItem value="all">
+                All Locations
+              </SelectItem>
 
               {locations.map((loc) => (
                 <SelectItem key={loc} value={loc}>
@@ -205,11 +232,17 @@ export default function BrowseMenuPage() {
         {/* Results Header */}
         <div className="mb-5 flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            {loading ? "Loading menu..." : `${items.length} menu items found`}
+            {loading
+              ? "Loading menu..."
+              : `${items.length} menu items found`}
           </p>
 
           {(search || category !== "all" || location !== "all") && (
-            <Button variant="ghost" size="sm" onClick={clearFilters}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+            >
               Clear filters
             </Button>
           )}
@@ -218,16 +251,26 @@ export default function BrowseMenuPage() {
         {/* Loading State */}
         {loading ? (
           <div className="flex min-h-[300px] flex-col items-center justify-center gap-3">
-            <Loader2 className="animate-spin text-primary" size={32} />
+            <Loader2
+              className="animate-spin text-primary"
+              size={32}
+            />
 
-            <p className="text-muted-foreground">Loading menu items...</p>
+            <p className="text-muted-foreground">
+              Loading menu items...
+            </p>
           </div>
         ) : error ? (
           /* Error State */
           <div className="py-20 text-center">
-            <p className="text-destructive">{error}</p>
+            <p className="text-destructive">
+              {error}
+            </p>
 
-            <Button className="mt-5" onClick={() => router.refresh()}>
+            <Button
+              className="mt-5"
+              onClick={() => router.refresh()}
+            >
               Try Again
             </Button>
           </div>
@@ -239,13 +282,19 @@ export default function BrowseMenuPage() {
               size={40}
             />
 
-            <h2 className="text-xl font-semibold">No menu items found</h2>
+            <h2 className="text-xl font-semibold">
+              No menu items found
+            </h2>
 
             <p className="mt-2 text-muted-foreground">
               Try another search or change your filters.
             </p>
 
-            <Button variant="outline" className="mt-5" onClick={clearFilters}>
+            <Button
+              variant="outline"
+              className="mt-5"
+              onClick={clearFilters}
+            >
               Clear Filters
             </Button>
           </div>
@@ -261,7 +310,7 @@ export default function BrowseMenuPage() {
                 <div className="relative h-48 w-full overflow-hidden bg-muted">
                   <Image
                     src={item.image || "/placeholder-food.jpg"}
-                    alt='prodect image'
+                    alt={item.name}
                     fill
                     unoptimized
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -269,9 +318,12 @@ export default function BrowseMenuPage() {
                 </div>
 
                 <CardContent className="space-y-3 p-4">
+
                   {/* Name and Price */}
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="leading-tight font-semibold">{item.name}</h2>
+                    <h2 className="leading-tight font-semibold">
+                      {item.name}
+                    </h2>
 
                     <span className="shrink-0 font-bold text-primary">
                       ৳{item.price}
@@ -292,7 +344,9 @@ export default function BrowseMenuPage() {
                   {/* Vendor */}
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Store size={15} />
-                    <span>{item.vendorName || "PizzaHub Vendor"}</span>
+                    <span>
+                      {item.vendorName || "PizzaHub Vendor"}
+                    </span>
                   </div>
 
                   {/* View Details */}
@@ -310,5 +364,23 @@ export default function BrowseMenuPage() {
         )}
       </div>
     </div>
+  )
+}
+
+// Suspense boundary fixes the production build error
+export default function BrowseMenuPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center gap-3">
+          <Loader2 className="animate-spin text-primary" size={32} />
+          <p className="text-muted-foreground">
+            Loading menu...
+          </p>
+        </div>
+      }
+    >
+      <MenuContent />
+    </Suspense>
   )
 }
