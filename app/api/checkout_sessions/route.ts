@@ -1,40 +1,101 @@
-import { NextResponse } from 'next/server'
-import { headers } from 'next/headers'
-import { stripe } from '@/lib/stripe';
 
+import { NextResponse } from "next/server";
+import { headers } from "next/headers";
 
-export async function POST() {
+import { auth } from "@/lib/auth";
+import stripe from "@/lib/stripe";
+
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
   try {
-    const headersList = await headers()
-    const origin = headersList.get('origin')
-
-    // Create Checkout Sessions from body params.
-    const session = await stripe.checkout.sessions.create({
-      line_items: [
-        {
-          // Provide the exact Price ID (for example, price_1234) of the product you want to sell
-          price: '{{PRICE_ID}}',
-          quantity: 1,
-        },
-      ],
-      mode: 'payment',
-      success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
-      // Provide a name (for example, hosted_web_0001) to label this Checkout integration and measure its conversion independently
-      integration_identifier: '{{INTEGRATION_ID}}',
+    // 1. Get logged-in user from Better Auth
+    const session = await auth.api.getSession({
+      headers: await headers(),
     });
-    if (!session.url) {
-      throw new Error('Checkout session URL is unavailable')
+
+    if (!session?.user) {
+      return NextResponse.redirect(
+        new URL("/login", request.url),
+        303
+      );
     }
-    return NextResponse.redirect(session.url, 303)
-  } catch (err) {
-    const statusCode =
-      typeof err === 'object' && err !== null && 'statusCode' in err &&
-      typeof err.statusCode === 'number'
-        ? err.statusCode
-        : 500
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'An unexpected error occurred' },
-      { status: statusCode }
-    )
+
+    const user = session.user;
+
+    // 2. Only vendors can purchase Premium
+    if (user.role !== "vendor") {
+      return NextResponse.redirect(
+        new URL("/dashboard", request.url),
+        303
+      );
+    }
+
+    // 3. Prevent purchasing Premium again
+    if (user.subscriptionPlan === "premium") {
+      return NextResponse.redirect(
+        new URL("/dashboard/vendor/subscription", request.url),
+        303
+      );
+    }
+
+    // 4. Get application URL
+     const appUrl = process.env.BASE_URI
+
+    if (!appUrl) {
+      throw new Error("NEXT_PUBLIC_APP_URL is missing");
+    }
+
+    // 5. Create Stripe Checkout Session
+    const checkoutSession =
+      await stripe.checkout.sessions.create({
+        mode: "payment",
+
+        client_reference_id: user.id,
+
+        customer_email: user.email,
+
+        metadata: {
+          userId: user.id,
+          plan: "premium",
+        },
+
+        line_items: [
+          {
+            price_data: {
+              currency: "usd",
+              unit_amount: 999, // $9.99
+              product_data: {
+                name: "PizzaHub Premium",
+                description:
+                  "Lifetime Premium vendor membership",
+              },
+            },
+            quantity: 1,
+          },
+        ],
+
+        success_url: `${appUrl}/subscription/success?session_id={CHECKOUT_SESSION_ID}`,
+
+        cancel_url: `${appUrl}/checkout?canceled=true`,
+      });
+
+    // 6. Redirect customer to Stripe Checkout
+    if (!checkoutSession.url) {
+      throw new Error("Stripe Checkout URL was not generated");
+    }
+
+    return NextResponse.redirect(
+      checkoutSession.url,
+      303
+    );
+
+  } catch (error) {
+    console.error("Checkout error:", error);
+
+    return NextResponse.redirect(
+      new URL("/checkout?error=checkout_failed", request.url),
+      303
+    );
   }
 }

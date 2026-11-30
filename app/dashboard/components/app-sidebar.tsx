@@ -105,12 +105,8 @@ const menuItemsByRole = {
       name: "Transactions",
       url: "/dashboard/admin/transactions",
       icon: Receipt,
-    },
-    {
-      name: "Profile Settings",
-      url: "/dashboard/admin/settings",
-      icon: Settings,
-    },
+    }
+    
   ],
 };
 

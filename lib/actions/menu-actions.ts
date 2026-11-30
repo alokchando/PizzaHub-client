@@ -1,11 +1,11 @@
 import { MenuItem } from "./types/menu";
 
 
-const API_URL = "http://localhost:3001/menu-items";
+const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 // Get all menu items
 export async function getMenuItems(): Promise<MenuItem[]> {
-  const response = await fetch(API_URL);
+  const response = await fetch(`API_URL/menu-items`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch menu items");

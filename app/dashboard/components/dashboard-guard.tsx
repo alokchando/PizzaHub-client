@@ -17,7 +17,7 @@ export default function DashboardGuard({
     if (isPending) return
 
     if (!session) {
-      router.replace("/login")
+      router.replace("/sign-in")
       return
     }
 

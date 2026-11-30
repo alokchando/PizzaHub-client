@@ -1,7 +1,9 @@
+
 "use client"
 
 import Link from "next/link"
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { useSession, signOut } from "@/lib/auth-client"
 
 import {
@@ -29,6 +31,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 type UserRole = "customer" | "vendor" | "admin"
 
 export default function Navbar() {
+  const router = useRouter()
+
   const { data: session, isPending } = useSession()
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -64,9 +68,20 @@ export default function Navbar() {
       ? dashboardLinks[role]
       : undefined
 
+  // Logout and redirect to homepage
   const handleLogout = async () => {
-    await signOut()
-    setMobileOpen(false)
+    try {
+      await signOut({
+        fetchOptions: {
+          onSuccess: () => {
+            setMobileOpen(false)
+            router.replace("/")
+          },
+        },
+      })
+    } catch (error) {
+      console.error("Logout failed:", error)
+    }
   }
 
   return (
@@ -142,22 +157,22 @@ export default function Navbar() {
 
                 {/* Dashboard */}
                 {dashboard && (
-                  <Link href={dashboard.href}>
-                    <DropdownMenuItem>
+                    <Link href={dashboard.href}>
+                  <DropdownMenuItem >
                       <LayoutDashboard className="mr-2 h-4 w-4" />
                       {dashboard.label}
-                    </DropdownMenuItem>
-                  </Link>
+                  </DropdownMenuItem>
+                    </Link>
                 )}
 
-                {/* Profile Settings - Customer and Vendor only */}
+                {/* Profile Settings */}
                 {dashboard?.settingsHref && (
-                  <Link href={dashboard.settingsHref}>
-                    <DropdownMenuItem>
+                    <Link href={dashboard.settingsHref}>
+                  <DropdownMenuItem >
                       <User className="mr-2 h-4 w-4" />
                       Profile Settings
-                    </DropdownMenuItem>
-                  </Link>
+                  </DropdownMenuItem>
+                    </Link>
                 )}
 
                 <DropdownMenuSeparator />
@@ -240,7 +255,7 @@ export default function Navbar() {
                 </Link>
               )}
 
-              {/* Profile Settings - Customer and Vendor only */}
+              {/* Profile Settings */}
               {dashboard?.settingsHref && (
                 <Link
                   href={dashboard.settingsHref}

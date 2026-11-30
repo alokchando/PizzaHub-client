@@ -290,7 +290,7 @@ export default function VendorDashboardPage() {
               <Button
                 className="w-fit bg-sky-600 text-white hover:bg-sky-700"
                 onClick={() =>
-                  (window.location.href = "/dashboard/vendor/subscription")
+                  (window.location.href = "/subscription")
                 }
               >
                 Manage Subscription
