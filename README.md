@@ -110,7 +110,7 @@ hooks/                          # Shared React hooks
 - Node.js 20 or newer
 - npm
 - A MongoDB database (local or Atlas)
-- The PizzaHub server running (see [Repositories](#repositories))
+- The PizzaHub server running (see [Repositories](https://github.com/alokchando/PizzaHub-server))
 - Stripe test keys for the subscription flow
 - A Google OAuth app if you want social sign-in
 
@@ -168,21 +168,11 @@ hooks/                          # Shared React hooks
 
 ## Live Demo
 
-There is no public deployment yet. Run the client and server locally using the steps above.
+PIZZAHUB : https://pizzahubclient-beryl.vercel.app/
 
-## Demo Accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Customer | _add later_ | _add later_ |
-| Vendor | _add later_ | _add later_ |
-| Admin | _add later_ | _add later_ |
 
 ## Repositories
 
 - Client: [github.com/alokchando/PizzaHub-client](https://github.com/alokchando/PizzaHub-client)
 - Server: [github.com/alokchando/PizzaHub-server](https://github.com/alokchando/PizzaHub-server)
-
-## Contact
-
-For questions or feedback: [hello@pizzahub.com](mailto:hello@pizzahub.com)
